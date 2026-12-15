@@ -1,0 +1,1289 @@
+# Built-in rules for file-rs, in magic(5) syntax.
+#
+# Binary rules (the default) print their message as is. Rules marked /t run
+# only on text, and their message is followed by the encoding, so
+# "Python script text executable" becomes "Python script, ASCII text
+# executable". ELF, PE, Mach-O, ZIP, tar, JPEG and PDF are parsed in code.
+
+#------------------------------------------------------------------------------
+# Compressed data
+
+0	string		\037\213	gzip compressed data
+!:mime	application/gzip
+!:ext	gz/tgz/tpz/ipk/vbox-extpack/svgz/blend/dia/gnucash/rdata/xoj
+>2	byte		<8		\b, reserved method
+>2	byte		>8		\b, unknown method
+>3	byte		&0x01		\b, ASCII
+>3	byte		&0x02		\b, has CRC
+>3	byte		&0x04		\b, extra field
+>3	byte&0xC	=0x08
+>>10	string		x		\b, was "%s"
+!:ext	gz/tgz/tpz/zabw/svgz/adz/kmy/xcfgz
+>3	byte		&0x10		\b, has comment
+>3	byte		&0x20		\b, encrypted
+>4	ledate		>0		\b, last modified: %s
+>8	byte		2		\b, max compression
+>8	byte		4		\b, max speed
+>9	byte		=0x00		\b, from FAT filesystem (MS-DOS, OS/2, NT)
+>9	byte		=0x01		\b, from Amiga
+>9	byte		=0x02		\b, from VMS
+>9	byte		=0x03		\b, from Unix
+>9	byte		=0x05		\b, from Atari
+>9	byte		=0x06		\b, from OS/2
+>9	byte		=0x07		\b, from MacOS
+>9	byte		=0x0A		\b, from Tops/20
+>9	byte		=0x0B		\b, from Win/32
+>-4	ulelong		x		\b, original size modulo 2^32 %u
+
+0	string		BZh		bzip2 compressed data
+!:mime	application/x-bzip2
+!:ext	bz2
+>3	byte		>47		\b, block size = %c00k
+
+0	string		\xfd7zXZ\0	XZ compressed data
+!:mime	application/x-xz
+!:ext	xz
+>7	byte&0xf	0x0		\b, checksum NONE
+>7	byte&0xf	0x1		\b, checksum CRC32
+>7	byte&0xf	0x4		\b, checksum CRC64
+>7	byte&0xf	0xa		\b, checksum SHA-256
+
+0	lelong&0xffffff	=0x5d
+>12	leshort		0xff		LZMA compressed data
+!:mime	application/x-lzma
+!:ext	lzma
+>>5	lequad		=0xffffffffffffffff	\b, streamed
+>>5	lequad		!0xffffffffffffffff	\b, non-streamed, size %lld
+
+0	lelong		0xFD2FB528	Zstandard compressed data (v0.8+)
+!:mime	application/zstd
+!:ext	zst
+>4	byte&0x03	0		\b, Dictionary ID: None
+>4	byte&0x23	1
+>>6	ubyte		x		\b, Dictionary ID: %u
+>4	byte&0x23	0x21
+>>5	ubyte		x		\b, Dictionary ID: %u
+>4	byte&0x23	2
+>>6	uleshort	x		\b, Dictionary ID: %u
+>4	byte&0x23	0x22
+>>5	uleshort	x		\b, Dictionary ID: %u
+
+0	lelong		0x184D2204	LZ4 compressed data (v1.4+)
+!:mime	application/x-lz4
+!:ext	lz4
+0	lelong		0x184C2102	LZ4 compressed data (v0.1-v0.9)
+!:mime	application/x-lz4
+!:ext	lz4
+
+0	string		\037\235	compress'd data
+!:mime	application/x-compress
+!:ext	Z
+>2	byte&0x80	>0		block compressed
+>2	byte&0x1f	x		%d bits
+
+0	string		\x89LZO\0\r\n\x1a\n	lzop compressed data
+!:mime	application/x-lzop
+!:ext	lzo
+
+#------------------------------------------------------------------------------
+# Archives and packages
+
+0	string		7z\274\257\047\034	7-zip archive data,
+!:mime	application/x-7z-compressed
+!:ext	7z/cb7
+>6	byte		x		version %d
+>7	byte		x		\b.%d
+
+0	string		Rar!\x1a\x07\x01\x00	RAR archive data, v5
+!:mime	application/vnd.rar
+!:ext	rar/cbr
+0	string		Rar!\x1a\x07\x00	RAR archive data
+!:mime	application/vnd.rar
+!:ext	rar/cbr
+
+0	string		MSCF\0\0\0\0	Microsoft Cabinet archive data
+!:mime	application/vnd.ms-cab-compressed
+!:ext	cab
+>8	ulelong		x		\b, %u bytes
+>16	uleshort	1		\b, 1 file
+>16	uleshort	>1		\b, %u files
+
+0	string		=!<arch>\ndebian-binary	Debian binary package
+!:mime	application/vnd.debian.binary-package
+!:ext	deb/udeb/ipk
+>68	string		>\0		(format %s)
+
+0	string		=!<arch>\n	current ar archive
+!:mime	application/x-archive
+!:ext	a
+
+0	belong		0xedabeedb	RPM
+!:mime	application/x-rpm
+!:ext	rpm
+>4	byte		x		v%d
+>5	byte		x		\b.%d
+>6	beshort		0		bin
+>6	beshort		1		src
+>8	beshort		1		i386/x86_64
+>8	beshort		12		aarch64
+>10	string		>\0		%s
+
+0	string		070701		ASCII cpio archive (SVR4 with no CRC)
+!:mime	application/x-cpio
+!:ext	cpio
+0	string		070702		ASCII cpio archive (SVR4 with CRC)
+!:mime	application/x-cpio
+!:ext	cpio
+0	string		070707		ASCII cpio archive (pre-SVR4 or odc)
+!:mime	application/x-cpio
+!:ext	cpio
+0	leshort		070707		cpio archive
+!:mime	application/x-cpio
+!:ext	cpio
+
+0	string		PACK		Git pack
+>4	belong		x		\b, version %d
+>8	belong		x		\b, %d objects
+0	string		DIRC		Git index
+>4	belong		x		\b, version %d
+>8	belong		x		\b, %d entries
+
+0	string		xar!		xar archive
+!:mime	application/x-xar
+>6	beshort		x		version %d
+
+#------------------------------------------------------------------------------
+# Filesystem and disk images
+
+32769	string		CD001		ISO 9660 CD-ROM filesystem data
+!:mime	application/x-iso9660-image
+!:ext	iso/iso9660
+>32808	string/T	>\0		'%s'
+>34823	string		EL\ TORITO	(bootable)
+
+0	string		hsqs		Squashfs filesystem, little endian,
+!:mime	application/x-squashfs
+>28	leshort		x		version %d
+>30	leshort		x		\b.%d,
+>20	leshort		1		zlib compressed,
+>20	leshort		2		lzma compressed,
+>20	leshort		3		lzo compressed,
+>20	leshort		4		xz compressed,
+>20	leshort		5		lz4 compressed,
+>20	leshort		6		zstd compressed,
+>40	lequad		x		%lld bytes,
+>4	lelong		x		%d inodes,
+>12	lelong		x		blocksize: %d bytes,
+>8	ledate		x		created: %s
+
+1080	leshort		0xEF53		Linux
+!:mime	application/x-ext2
+>1100	lelong		x		rev %d
+>1086	leshort		x		\b.%d
+>1116	lelong		^0x4
+>>1120	lelong		^0x40		ext2 filesystem data
+>>1120	lelong		&0x40		ext4 filesystem data
+>1116	lelong		&0x4
+>>1120	lelong		^0x40		ext3 filesystem data
+>>1120	lelong		&0x40		ext4 filesystem data
+>1128	ubelong		x		\b, UUID=%08x
+>1132	ubeshort	x		\b-%04x
+>1134	ubeshort	x		\b-%04x
+>1136	ubeshort	x		\b-%04x
+>1138	ubelong		x		\b-%08x
+>1142	ubeshort	x		\b%04x
+>1144	string		>\0		\b, volume name "%s"
+
+4086	string		SWAPSPACE2	Linux swap file
+!:mime	application/x-linux-swap
+
+0	string		QFI\xfb		QEMU QCOW2 Image
+!:mime	application/x-qemu-disk
+!:ext	qcow2
+>4	belong		x		(v%d)
+>24	bequad		x		\b, %lld bytes
+
+0	string		conectix	Microsoft Disk Image, Virtual Server or Virtual PC
+!:ext	vhd
+
+0	string		KDMV		VMware4 disk image
+!:ext	vmdk
+
+514	string		HdrS		Linux kernel
+!:mime	application/x-linux-kernel
+>510	leshort		0xAA55		x86 boot executable
+>>529	byte		1		bzImage
+>>529	byte		0		zImage
+
+510	leshort		0xAA55		DOS/MBR boot sector
+!:mime	application/x-dosexec
+!:strength	-40
+
+#------------------------------------------------------------------------------
+# Databases
+
+0	string		SQLite\ format\ 3	SQLite 3.x database
+!:mime	application/vnd.sqlite3
+!:ext	/sqlite/sqlite3/db/db3/dbe/sdb/help/ide/localstorage/sqlar/xowa/mbtiles
+>96	belong		x		\b, last written using SQLite version %d
+>24	belong		x		\b, file counter %d
+>28	belong		x		\b, database pages %d
+>40	belong		x		\b, cookie %#x
+>44	belong		x		\b, schema %d
+>56	belong		1		\b, UTF-8
+>56	belong		2		\b, UTF-16 little endian
+>56	belong		3		\b, UTF-16 big endian
+>92	belong		x		\b, version-valid-for %d
+
+0	string		SQLite\ format\ 2	SQLite 2.x database
+!:mime	application/x-sqlite2
+
+12	belong		0x00061561	Berkeley DB (Hash
+>16	belong		x		\b, version %d, native byte-order)
+12	belong		0x00053162	Berkeley DB (Btree
+>16	belong		x		\b, version %d, native byte-order)
+
+0	string		LPKSHHRH	Journal file
+!:mime	application/octet-stream
+
+#------------------------------------------------------------------------------
+# Documents
+
+0	string		%!PS-Adobe-	PostScript document text
+!:mime	application/postscript
+!:ext	ps
+>11	string		>\0		conforming DSC level %.3s
+>>15	string		EPS		\b, type %s
+0	string		%!PS-AdobeFont-1.0	PostScript Type 1 font text
+!:mime	application/x-font-type1
+!:ext	pfa
+>20	string		>\0		(%s)
+0	string		\x80\x01
+>6	string		%!PS-AdobeFont-1.0	PostScript Type 1 font program data
+!:mime	application/x-font-type1
+!:ext	pfb
+>>26	string		>\0		(%s)
+0	string		%!		PostScript document text
+!:mime	application/postscript
+!:strength	-10
+
+0	string		{\\rtf		Rich Text Format data
+!:mime	text/rtf
+!:ext	rtf
+>5	string		1		\b, version 1
+>>6	string		\\ansi		\b, ANSI
+>>6	string		\\mac		\b, Apple Macintosh
+>>6	string		\\pc		\b, IBM PC, code page 437
+
+0	string		\320\317\021\340\241\261\032\341	Composite Document File V2 Document
+!:mime	application/x-ole-storage
+>30	leshort		9		\b, Little Endian, Os: Windows
+
+0	string		AT&TFORM	DjVu image or document
+!:mime	image/vnd.djvu
+!:ext	djvu
+
+0	string		bplist00	Apple binary property list
+!:mime	application/x-bplist
+
+#------------------------------------------------------------------------------
+# Executables and bytecode
+
+0	belong		0xcafebabe
+>4	belong		>30		compiled Java class data,
+!:mime	application/x-java-applet
+!:ext	class
+>>6	beshort		x		version %d
+>>4	beshort		x		\b.%d
+>>6	beshort		45		(Java 1.1)
+>>6	beshort		46		(Java 1.2)
+>>6	beshort		47		(Java 1.3)
+>>6	beshort		48		(Java 1.4)
+>>6	beshort		49		(Java 1.5)
+>>6	beshort		50		(Java 1.6)
+>>6	beshort		51		(Java 1.7)
+>>6	beshort		52		(Java 1.8)
+>>6	beshort		>52
+>>>6	beshort-44	x		(Java SE %d)
+
+0	name		pyc3
+>4	ulelong		0		\b, timestamp-based
+>>8	ledate		x		\b, .py timestamp: %s UTC
+>>12	ulelong		x		\b, .py size: %u bytes
+>4	ulelong		1		\b, unchecked hash-based
+>4	ulelong		3		\b, checked hash-based
+
+0	ulelong		0x0a0d0d33	Byte-compiled Python module for CPython 3.6, timestamp-based
+!:mime	application/x-bytecode.python
+0	ulelong		0x0a0d0d42	Byte-compiled Python module for CPython 3.7 (magic: 3394)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0d55	Byte-compiled Python module for CPython 3.8 (magic: 3413)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0d61	Byte-compiled Python module for CPython 3.9 (magic: 3425)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0d6f	Byte-compiled Python module for CPython 3.10 (magic: 3439)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0da7	Byte-compiled Python module for CPython 3.11 (magic: 3495)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0dcb	Byte-compiled Python module for CPython 3.12 (magic: 3531)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0df3	Byte-compiled Python module for CPython 3.13 (magic: 3571)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	ulelong		0x0a0d0e2b	Byte-compiled Python module for CPython 3.14 (magic: 3627)
+!:mime	application/x-bytecode.python
+>0	use		pyc3
+0	belong		0x03f30d0a	python 2.7 byte-compiled
+!:mime	application/x-bytecode.python
+0	belong		0xd1f20d0a	python 2.6 byte-compiled
+!:mime	application/x-bytecode.python
+
+0	string		\0asm		WebAssembly (wasm) binary module
+!:mime	application/wasm
+!:ext	wasm
+>4	lelong		=1		version %#x (MVP)
+>4	lelong		>1		version %#x
+
+0	string		\033Lua		Lua bytecode,
+!:mime	application/x-lua-bytecode
+>4	byte		0x51		version 5.1
+>4	byte		0x52		version 5.2
+>4	byte		0x53		version 5.3
+>4	byte		0x54		version 5.4
+
+0	string		BC\xc0\xde	LLVM IR bitcode
+!:mime	application/x-llvm
+0	lelong		0x0b17c0de	LLVM IR bitcode, wrapper
+!:mime	application/x-llvm
+
+0	string		dex\n		Dalvik dex file
+!:mime	application/vnd.android.dex
+!:ext	dex
+>4	string		>\0		version %s
+
+0	string		\x3c\xb8\x64\x18\xca\xef\x9c\x95	Qt Translation file
+!:ext	qm
+
+0	lelong		0x950412de	GNU message catalog (little endian),
+!:mime	application/x-gettext-translation
+!:ext	gmo/mo
+>6	leshort		x		revision %d
+>4	leshort		x		\b.%d,
+>8	lelong		1		1 message
+>8	lelong		>1		%d messages
+>4	leshort		>0
+>>36	lelong		>0		\b, %d sysdep messages
+>16	lelong		x
+>>(&-4.l+4)	lelong	x
+>>>(&-4.l)	string	>\0		\b, %s
+>8	lelong		>1
+>>16	lelong		x
+>>>(&-4.l+12)	lelong	x
+>>>>(&-4.l)	string	>\0		'%s'
+0	belong		0x950412de	GNU message catalog (big endian),
+!:mime	application/x-gettext-translation
+!:ext	gmo/mo
+>6	beshort		x		revision %d
+>4	beshort		x		\b.%d,
+>8	belong		1		1 message
+>8	belong		>1		%d messages
+
+0	string		TZif		timezone data
+!:mime	application/vnd.tzif
+>4	byte		0		\b, old version
+>4	byte		>0
+>>36	belong		>0		(fat)
+>>36	belong		0		(slim)
+>>4	byte		>0		\b, version %c
+>20	belong		0		\b, no gmt time flags
+>20	belong		1		\b, 1 gmt time flag
+>20	belong		>1		\b, %d gmt time flags
+>24	belong		0		\b, no std time flags
+>24	belong		1		\b, 1 std time flag
+>24	belong		>1		\b, %d std time flags
+>28	belong		0		\b, no leap seconds
+>28	belong		1		\b, 1 leap second
+>28	belong		>1		\b, %d leap seconds
+>32	belong		0		\b, no transition times
+>32	belong		1		\b, 1 transition time
+>32	belong		>1		\b, %d transition times
+>36	belong		0		\b, no local time types
+>36	belong		1		\b, 1 local time type
+>36	belong		>1		\b, %d local time types
+>40	belong		0		\b, no abbreviation chars
+>40	belong		1		\b, 1 abbreviation char
+>40	belong		>1		\b, %d abbreviation chars
+
+#------------------------------------------------------------------------------
+# Images
+
+0	string		\x89PNG\r\n\x1a\n\0\0\0\rIHDR	PNG image data
+!:mime	image/png
+!:ext	png
+>16	belong		x		\b, %d x
+>20	belong		x		%d,
+>24	byte		x		%d-bit
+>25	byte		0		grayscale,
+>25	byte		2		\b/color RGB,
+>25	byte		3		colormap,
+>25	byte		4		gray+alpha,
+>25	byte		6		\b/color RGBA,
+>28	byte		0		non-interlaced
+>28	byte		1		interlaced
+
+0	string		GIF8		GIF image data
+!:mime	image/gif
+!:ext	gif
+>4	string		7a		\b, version 8%s,
+>4	string		9a		\b, version 8%s,
+>6	leshort		>0		%d x
+>8	leshort		>0		%d
+
+0	string		BM
+>14	lelong		12		PC bitmap, OS/2 1.x format
+!:mime	image/bmp
+!:ext	bmp
+>>18	leshort		x		\b, %d x
+>>20	leshort		x		%d
+>14	lelong		40		PC bitmap, Windows 3.x format
+!:mime	image/bmp
+!:ext	bmp
+>>0	use		bmp
+>14	lelong		108		PC bitmap, Windows 95/NT4 and newer format
+!:mime	image/bmp
+!:ext	bmp
+>>0	use		bmp
+>14	lelong		124		PC bitmap, Windows 98/2000 and newer format
+!:mime	image/bmp
+!:ext	bmp
+>>0	use		bmp
+0	name		bmp
+>18	lelong		x		\b, %d x
+>22	lelong		x		%d x
+>28	leshort		x		%d
+>34	lelong		>0		\b, image size %d
+>38	lelong		>0		\b, resolution %d x
+>>42	lelong		x		%d px/m
+>46	lelong		>0		\b, %d important colors
+>2	lelong		x		\b, cbSize %d
+>10	lelong		x		\b, bits offset %d
+
+0	string		II*\0		TIFF image data, little-endian
+!:mime	image/tiff
+!:ext	tif/tiff
+>(4.l)	leshort		x		\b, direntries=%d
+0	string		MM\0*		TIFF image data, big-endian
+!:mime	image/tiff
+!:ext	tif/tiff
+>(4.L)	beshort		x		\b, direntries=%d
+
+0	belong		0x00000100
+>9	byte		0
+>>4	leshort		1		MS Windows icon resource - 1 icon
+!:mime	image/vnd.microsoft.icon
+!:ext	ico
+>>>0	use		icon1
+>>4	leshort		>1
+>>>4	leshort		<100		MS Windows icon resource - %d icons
+!:mime	image/vnd.microsoft.icon
+!:ext	ico
+>>>>0	use		icon1
+>>>>16	use		icon1
+0	name		icon1
+>6	ubyte		0		\b, 256x
+>6	ubyte		>0		\b, %dx
+>7	ubyte		0		\b256
+>7	ubyte		>0		\b%d
+>8	ubyte		>0		\b, %d colors
+>8	ubyte		0
+>>12	uleshort	>0		\b, %d bits/pixel
+
+0	string		8BPS		Adobe Photoshop Image
+!:mime	image/vnd.adobe.photoshop
+!:ext	psd
+>4	beshort		2		(PSB)
+>18	belong		x		\b, %d x
+>14	belong		x		%d,
+>24	beshort		0		bitmap
+>24	beshort		1		grayscale
+>24	beshort		2		indexed
+>24	beshort		3		RGB
+>24	beshort		4		CMYK
+>24	beshort		7		multichannel
+>24	beshort		8		duotone
+>24	beshort		9		lab
+>12	beshort		>1		\b, %dx
+>>22	beshort		x		%d-bit channels
+>12	beshort		1		\b, %d-bit channel
+>>22	beshort		x		%d-bit channel
+
+0	string		icns		Mac OS X icon
+!:mime	image/x-icns
+!:ext	icns
+>4	ubelong		>0		\b, %d bytes
+
+0	string		Xcur		Xcursor data
+!:mime	image/x-xcursor
+>10	leshort		x		version %d
+>8	leshort		x		\b.%d
+
+0	string		gimp\ xcf\ 	GIMP XCF image data,
+!:mime	image/x-xcf
+!:ext	xcf
+>9	string		file		version 0,
+>9	string		v		version
+>>10	string		>\0		%s,
+>14	belong		x		%d x
+>18	belong		x		%d,
+>22	belong		0		RGB Color
+>22	belong		1		Greyscale
+>22	belong		2		Indexed Color
+
+0	string		\0\0\0\x0cjP\x20\x20\r\n\x87\n	JPEG 2000 image
+!:mime	image/jp2
+!:ext	jp2
+
+0	string		\xff\x0a	JPEG XL codestream
+!:mime	image/jxl
+!:ext	jxl
+
+0	string		P1
+>2	byte		<0x21		Netpbm image data
+!:mime	image/x-portable-bitmap
+>>2	regex		[0-9]+		\b, size = %s x
+>>>&0	regex		[0-9]+		%s, ASCII text, bitmap
+0	string		P4
+>2	byte		<0x21		Netpbm image data
+!:mime	image/x-portable-bitmap
+>>2	regex		[0-9]+		\b, size = %s x
+>>>&0	regex		[0-9]+		%s, rawbits, bitmap
+0	string		P5
+>2	byte		<0x21		Netpbm image data
+!:mime	image/x-portable-greymap
+>>2	regex		[0-9]+		\b, size = %s x
+>>>&0	regex		[0-9]+		%s, rawbits, greymap
+0	string		P6
+>2	byte		<0x21		Netpbm image data
+!:mime	image/x-portable-pixmap
+>>2	regex		[0-9]+		\b, size = %s x
+>>>&0	regex		[0-9]+		%s, rawbits, pixmap
+
+0	search/1	/*\ XPM\ */	X pixmap image text
+!:mime	image/x-xpixmap
+!:ext	xpm
+>&0	regex		"[0-9]+\ [0-9]+\ [0-9]+\ [0-9]+	\b, %s
+0	string		#define\
+>8	regex/1l	[A-Za-z0-9_]+_width\ [0-9]+$	xbm image text
+!:mime	image/x-xbitmap
+
+#------------------------------------------------------------------------------
+# Audio and video
+
+0	string		RIFF		RIFF (little-endian) data
+>8	string		WAVE		\b, WAVE audio
+!:mime	audio/x-wav
+!:ext	wav/wave
+>>20	leshort		1		\b, Microsoft PCM
+>>20	leshort		3		\b, IEEE Float
+>>20	leshort		0xfffe		\b, WAVE_FORMAT_EXTENSIBLE
+>>34	leshort		>0		\b, %d bit
+>>22	leshort		1		\b, mono
+>>22	leshort		2		\b, stereo
+>>22	leshort		>2		\b, %d channels
+>>24	lelong		>0		%d Hz
+>8	string		AVI\040		\b, AVI
+!:mime	video/x-msvideo
+!:ext	avi/divx
+>8	string		WEBP		\b, Web/P image
+!:mime	image/webp
+!:ext	webp
+>8	string		CDXA		\b, wrapped MPEG-1 (CDXA)
+!:mime	video/mpeg
+>8	string		RMID		\b, wrapped MIDI
+!:mime	audio/midi
+0	string		RIFX		RIFF (big-endian) data
+
+0	string		ID3		Audio file with ID3 version 2
+!:mime	audio/mpeg
+!:ext	mp3
+>3	ubyte		<0xff		\b.%d
+>4	ubyte		<0xff		\b.%d
+
+0	beshort&0xfffe	0xfffa		MPEG ADTS, layer III, v1
+!:mime	audio/mpeg
+!:ext	mp3
+>2	byte&0xf0	0x90		\b, 128 kbps
+>2	byte&0x0c	0x00		\b, 44.1 kHz
+>2	byte&0x0c	0x04		\b, 48 kHz
+>2	byte&0x0c	0x08		\b, 32 kHz
+>3	byte&0xc0	0x00		\b, Stereo
+>3	byte&0xc0	0x40		\b, JntStereo
+>3	byte&0xc0	0x80		\b, 2x Monaural
+>3	byte&0xc0	0xc0		\b, Monaural
+
+0	string		OggS		Ogg data
+!:mime	application/ogg
+!:ext	ogg/oga/ogv
+>28	string		\x01vorbis	\b, Vorbis audio
+!:mime	audio/ogg
+>>39	ubyte		1		\b, mono
+>>39	ubyte		2		\b, stereo
+>>40	ulelong		x		\b, %u Hz
+>>48	lelong		x		\b, ~%d bps
+>28	string		OpusHead	\b, Opus audio
+!:mime	audio/ogg
+!:ext	opus
+>28	string		\x7fFLAC	\b, FLAC audio
+!:mime	audio/ogg
+>28	string		\x80theora	\b, Theora video
+!:mime	video/ogg
+>28	string		Speex\040\040	\b, Speex audio
+!:mime	audio/ogg
+
+0	string		fLaC		FLAC audio bitstream data
+!:mime	audio/flac
+!:ext	flac
+>4	byte&0x7f	0
+>>20	ubyte&0xe	0x2		\b, 4 bit
+>>20	ubyte&0xe	0x6		\b, 8 bit
+>>20	ubyte&0xe	0xa		\b, 12 bit
+>>20	ubyte&0x1e	0x1e		\b, 16 bit
+>>20	ubyte&0xe	0x8		\b, 24 bit
+>>20	ubyte&0xe	0xe		\b, 32 bit
+>>20	ubyte&0xe	0x2		\b, 4 bit
+>>20	ubyte&0xf0	0x00		\b, mono
+>>20	ubyte&0xf0	0x10		\b, stereo
+
+0	string		MThd		Standard MIDI data
+!:mime	audio/midi
+!:ext	mid/midi
+>8	beshort		x		(format %d)
+>10	beshort		x		using %d track
+>10	beshort		>1		\bs
+>12	beshort&0x7fff	x		at 1/%d
+
+0	string		FORM
+>8	string		AIFF		IFF data, AIFF audio
+!:mime	audio/x-aiff
+!:ext	aiff/aif
+>8	string		AIFC		IFF data, AIFF-C compressed audio
+!:mime	audio/x-aiff
+>8	string		ILBM		IFF data, ILBM interleaved image
+!:mime	image/x-ilbm
+
+4	string		ftyp		ISO Media
+!:mime	video/mp4
+>8	string		isom		\b, MP4 Base Media v1 [ISO 14496-12:2003]
+!:ext	mp4
+>8	string		iso2		\b, MP4 Base Media v2 [ISO 14496-12:2005]
+!:ext	mp4
+>8	string		mp41		\b, MP4 v1 [ISO 14496-1:ch13]
+!:ext	mp4
+>8	string		mp42		\b, MP4 v2 [ISO 14496-14]
+!:ext	mp4
+>8	string		avc1		\b, MP4 Base w/ AVC ext [ISO 14496-12:2005]
+!:ext	mp4
+>8	string		M4A\040		\b, Apple iTunes ALAC/AAC-LC (.M4A) Audio
+!:mime	audio/x-m4a
+!:ext	m4a
+>8	string		M4V\040		\b, Apple iTunes Video (.M4V) Video
+!:mime	video/x-m4v
+!:ext	m4v
+>8	string		qt\040\040	\b, Apple QuickTime movie, Apple QuickTime (.MOV/QT)
+!:mime	video/quicktime
+!:ext	mov/qt
+>8	string		3gp		\b, MPEG v4 system, 3GPP
+!:mime	video/3gpp
+!:ext	3gp
+>8	string		heic		\b, HEIF Image HEVC Main or Main Still Picture Profile
+!:mime	image/heic
+!:ext	heic
+>8	string		mif1		\b, HEIF Image
+!:mime	image/heif
+!:ext	heif
+>8	string		avif		\b, AVIF Image
+!:mime	image/avif
+!:ext	avif
+>8	string		dash		\b, MPEG v4 system, Dynamic Adaptive Streaming over HTTP
+!:ext	mp4
+
+0	belong		0x1a45dfa3
+>4	search/4096	\x42\x82
+>>&1	string		webm		WebM
+!:mime	video/webm
+!:ext	webm
+>>&1	string		matroska	Matroska data
+!:mime	video/x-matroska
+!:ext	mkv/mka/mks
+
+0	belong		0x000001ba	MPEG sequence
+!:mime	video/mpeg
+>4	byte&0xc0	0x40		\b, v2, program multiplex
+>4	byte&0xf0	0x20		\b, v1, system multiplex
+0	belong		0x000001b3	MPEG sequence
+!:mime	video/mpeg
+
+0	string		FLV\x01		Macromedia Flash Video
+!:mime	video/x-flv
+!:ext	flv
+
+0	string		.snd		Sun/NeXT audio data:
+!:mime	audio/basic
+!:ext	au/snd
+>12	belong		1		8-bit ISDN mu-law,
+>12	belong		2		8-bit linear PCM [REF-PCM],
+>12	belong		3		16-bit linear PCM,
+>20	belong		1		mono,
+>20	belong		2		stereo,
+>16	belong		x		%d Hz
+
+#------------------------------------------------------------------------------
+# Fonts
+
+0	belong		0x00010000
+>4	beshort		>0
+>>4	beshort		<0x100		TrueType Font data
+!:mime	font/sfnt
+!:ext	ttf/tte
+>>>12	string		DSIG		\b, digitally signed
+>>>4	beshort		x		\b, %d tables
+>>>12	string		>\0		\b, 1st "%.4s"
+>>>12	search/1024	name
+>>>>&4	belong		x
+>>>>>(&-4.L+2)	beshort	x		\b, %d names
+>>>>>(&-4.L+6)	beshort	0		\b, Unicode
+>>>>>(&-4.L+6)	beshort	1		\b, Macintosh
+>>>>>(&-4.L+6)	beshort	3		\b, Microsoft
+>>>>>(&-4.L+6)	beshort	3
+>>>>>>(&-4.L+10)	beshort	x		\b, language %#x
+
+0	string		true
+>4	ubeshort	>0
+>>4	ubeshort	<0x100		TrueType Font data
+!:mime	font/sfnt
+!:ext	ttf
+0	string		OTTO		OpenType font data
+!:mime	application/vnd.ms-opentype
+0	string		ttcf		TrueType font collection data
+!:mime	font/collection
+!:ext	ttc
+0	string		wOFF		Web Open Font Format
+!:mime	font/woff
+!:ext	woff
+>4	belong		0x00010000	\b, TrueType
+>4	string		OTTO		\b, CFF
+>8	belong		x		\b, length %d
+>20	beshort		x		\b, version %d
+>22	beshort		x		\b.%d
+0	string		wOF2		Web Open Font Format (Version 2)
+!:mime	font/woff2
+!:ext	woff2
+>4	belong		0x00010000	\b, TrueType
+>4	string		OTTO		\b, CFF
+>4	default		x
+>>4	belong		x		\b, flavor %d
+>8	belong		x		\b, length %d
+>24	beshort		x		\b, version %d
+>26	beshort		x		\b.%d
+
+0	string		\001fcp		X11 Portable Compiled Font data
+!:mime	application/x-font-pcf
+!:ext	pcf
+0	string/t	STARTFONT\040	X11 BDF font text
+!:mime	application/x-font-bdf
+0	lelong		0x864ab572	Linux/i386 PC Screen Font v2 data,
+!:mime	font/x-psf
+>16	lelong		x		%d characters,
+>12	lelong		0		no directory,
+>12	lelong		!0		Unicode directory,
+>24	lelong		x		%d x
+>28	lelong		x		\b%d
+0	leshort		0x0436		Linux/i386 PC Screen Font v1 data,
+!:mime	font/x-psf
+>2	byte&0x01	0		256 characters,
+>2	byte&0x01	!0		512 characters,
+>2	byte&0x02	0		no directory,
+>2	byte&0x02	!0		Unicode directory,
+>3	byte		>0		8x%d
+
+2	string		\000\021	TeX font metric data
+!:mime	application/x-tex-tfm
+!:ext	tfm
+>33	string		>\0		(%s)
+2	string		\000\022	TeX font metric data
+!:mime	application/x-tex-tfm
+!:ext	tfm
+>33	string		>\0		(%s)
+0	string		\367\312	TeX virtual font data
+!:mime	application/x-tex-vf
+!:ext	vf
+0	string		\367\002	TeX DVI file
+!:mime	application/x-dvi
+!:ext	dvi
+>16	string		>\0		(%s)
+0	string		\367\203	TeX generic font data
+!:mime	application/x-tex-gf
+0	string		\367\131	TeX packed font data
+!:mime	application/x-tex-pk
+>3	string		>\0		(%s)
+
+0	leshort		0432		Compiled terminfo entry
+!:mime	application/x-terminfo
+>12	regex		^[^|\n\x00]+	"%s"
+0	leshort		01036		Compiled terminfo entry
+!:mime	application/x-terminfo2
+>12	regex		^[^|\n\x00]+	"%s"
+
+0	string		\<?xml\ version=
+>19	search/4096	\<!DOCTYPE\ svg	SVG XML document
+!:mime	image/svg+xml
+!:ext	svg
+
+0	string/t	#\ Magic	magic text file for file(1) cmd
+!:mime	text/x-file
+
+0	string		GVariant	GVariant Database file,
+>8	lelong		x		version %d
+
+#------------------------------------------------------------------------------
+# Keys, certificates and signatures
+
+0	string		-----BEGIN\ CERTIFICATE-----	PEM certificate
+!:mime	application/x-pem-file
+!:ext	pem/crt
+0	string		-----BEGIN\ CERTIFICATE\ REQUEST-----	PEM certificate request
+!:mime	application/x-pem-file
+!:ext	csr
+0	string		-----BEGIN\ NEW\ CERTIFICATE\ REQUEST-----	PEM certificate request
+!:mime	application/x-pem-file
+!:ext	csr
+0	string		-----BEGIN\ X509\ CRL-----	PEM X509 CRL
+!:mime	application/x-pem-file
+0	string		-----BEGIN\ RSA\ PRIVATE\ KEY-----	PEM RSA private key
+!:mime	text/x-ssl-private-key
+!:ext	key/priv
+0	string		-----BEGIN\ DSA\ PRIVATE\ KEY-----	PEM DSA private key
+!:mime	text/x-ssl-private-key
+!:ext	key/priv
+0	string		-----BEGIN\ EC\ PRIVATE\ KEY-----	PEM EC private key
+!:mime	text/x-ssl-private-key
+!:ext	key/priv
+0	string		-----BEGIN\ OPENSSH\ PRIVATE\ KEY-----	OpenSSH private key
+!:mime	application/x-pem-file
+0	string		-----BEGIN\ PRIVATE\ KEY-----	OpenSSH private key (no password)
+!:mime	text/x-ssh-private-key
+!:ext	key
+0	string		-----BEGIN\ ENCRYPTED\ PRIVATE\ KEY-----	OpenSSH private key (with password)
+!:mime	text/x-ssh-private-key
+!:ext	key
+0	string		-----BEGIN\ PUBLIC\ KEY-----	PEM public key
+!:mime	application/x-pem-file
+0	string		-----BEGIN\ RSA\ PUBLIC\ KEY-----	PEM RSA public key
+!:mime	application/x-pem-file
+0	string		-----BEGIN\ DH\ PARAMETERS-----	PEM DH parameters
+!:mime	application/x-pem-file
+0	string		ssh-ed25519\ 	OpenSSH ED25519 public key
+!:mime	text/x-ssh-public-key
+!:ext	pub
+0	string		ssh-rsa\ 	OpenSSH RSA public key
+!:mime	text/x-ssh-public-key
+!:ext	pub
+0	string		ssh-dss\ 	OpenSSH DSA public key
+!:mime	text/x-ssh-public-key
+!:ext	pub
+0	string		ecdsa-sha2-nistp	OpenSSH ECDSA public key
+!:mime	text/x-ssh-public-key
+!:ext	pub
+0	string		-----BEGIN\ PGP\ SIGNED\ MESSAGE-----	PGP signed message
+!:mime	text/PGP
+0	string		-----BEGIN\ PGP\ MESSAGE-----	PGP message
+!:mime	application/pgp
+0	string		-----BEGIN\ PGP\ SIGNATURE-----	PGP signature
+!:mime	application/pgp-signature
+0	string		-----BEGIN\ PGP\ PUBLIC\ KEY\ BLOCK-----	PGP public key block
+!:mime	application/pgp-keys
+0	string		-----BEGIN\ PGP\ PRIVATE\ KEY\ BLOCK-----	PGP private key block
+!:mime	application/pgp-keys
+
+#------------------------------------------------------------------------------
+# Captures and logs
+
+0	ulelong		0xa1b2c3d4	pcap capture file, microsecond ts (little-endian)
+!:mime	application/vnd.tcpdump.pcap
+!:ext	pcap/cap
+>4	leshort		x		- version %d
+>6	leshort		x		\b.%d
+>20	lelong		1		(Ethernet
+>>16	lelong		x		\b, capture length %d)
+0	ubelong		0xa1b2c3d4	pcap capture file, microsecond ts (big-endian)
+!:mime	application/vnd.tcpdump.pcap
+!:ext	pcap/cap
+>4	beshort		x		- version %d
+>6	beshort		x		\b.%d
+0	ulelong		0xa1b23c4d	pcap capture file, nanosecond ts (little-endian)
+!:mime	application/vnd.tcpdump.pcap
+>4	leshort		x		- version %d
+>6	leshort		x		\b.%d
+0	ulelong		0x0a0d0d0a
+>8	ulelong		0x1a2b3c4d	pcapng capture file
+!:mime	application/vnd.tcpdump.pcap
+!:ext	pcapng
+>>12	leshort		x		- version %d
+>>14	leshort		x		\b.%d
+
+#------------------------------------------------------------------------------
+# Scripts, by their #! line. Perl's message is printed as is; the others are
+# followed by the encoding.
+
+0	string		#!
+>0	regex/8192	^#![\ \t]*(/usr(/local)?/bin/(env[\ \t]+)?perl|/bin/perl)([\ \t\r]|$)	Perl script text executable
+!:mime	text/x-perl
+!:strength	+40
+0	search/1/t	eval\ "exec\ /usr/bin/perl	Perl script text
+!:mime	text/x-perl
+0	search/1	eval\ 'exec\ perl	awk or perl script text
+!:mime	text/x-perl
+
+0	string/wt	#!\ /bin/sh	POSIX shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/sh	POSIX shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /bin/dash	Debian Almquist shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /bin/bash	Bourne-Again shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/bash	Bourne-Again shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ bash	Bourne-Again shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /bin/zsh	Paul Falstad's zsh script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/zsh	Paul Falstad's zsh script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ zsh	Paul Falstad's zsh script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /bin/ksh	Korn shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /bin/csh	C shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /bin/tcsh	Tenex C shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/fish	fish shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ fish	fish shell script text executable
+!:mime	text/x-shellscript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/python	Python script text executable
+!:mime	text/x-script.python
+!:strength	+30
+0	string/wt	#!\ /usr/local/bin/python	Python script text executable
+!:mime	text/x-script.python
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ python	Python script text executable
+!:mime	text/x-script.python
+!:strength	+30
+0	string/wt	#!\ /usr/bin/ruby	Ruby script text executable
+!:mime	text/x-ruby
+!:strength	+500
+0	string/wt	#!\ /usr/local/bin/ruby	Ruby script text executable
+!:mime	text/x-ruby
+!:strength	+500
+0	string/wt	#!\ /usr/bin/env\ ruby	Ruby script text executable
+!:mime	text/x-ruby
+!:strength	+500
+0	string/wt	#!\ /usr/bin/env\ node	Node.js script executable
+!:mime	application/javascript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/node	Node.js script executable
+!:mime	application/javascript
+!:strength	+30
+0	string/wt	#!\ /usr/bin/php	PHP script text executable
+!:mime	text/x-php
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ php	PHP script text executable
+!:mime	text/x-php
+!:strength	+30
+0	string/wt	#!\ /usr/bin/awk	awk script text executable
+!:mime	text/x-awk
+!:strength	+30
+0	string/wt	#!\ /bin/awk	awk script text executable
+!:mime	text/x-awk
+!:strength	+30
+0	string/wt	#!\ /usr/bin/gawk	GNU awk script text executable
+!:mime	text/x-gawk
+!:strength	+30
+0	string/wt	#!\ /usr/bin/make	makefile script text executable
+!:mime	text/x-makefile
+!:strength	+30
+0	string/wt	#!\ /usr/bin/tclsh	Tcl script text executable
+!:mime	text/x-tcl
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ tclsh	Tcl script text executable
+!:mime	text/x-tcl
+!:strength	+30
+0	string/wt	#!\ /usr/bin/wish	Tcl/Tk script text executable
+!:mime	text/x-tcl
+!:strength	+30
+0	string/wt	#!\ /usr/bin/expect	Expect script text executable
+!:mime	text/x-expect
+!:strength	+30
+0	string/wt	#!\ /usr/bin/lua	Lua script text executable
+!:mime	text/x-lua
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ lua	Lua script text executable
+!:mime	text/x-lua
+!:strength	+30
+0	string/wt	#!\ /usr/bin/env\ pwsh	PowerShell script text executable
+!:strength	+30
+
+#------------------------------------------------------------------------------
+# Markup and data formats (text)
+
+0	string/t	\<?xml\ version=
+!:strength	+400
+>19	search/4096	\<svg		SVG Scalable Vector Graphics image text
+!:mime	image/svg+xml
+!:ext	svg
+>19	search/4096	\<!DOCTYPE\ html	XHTML document text
+!:mime	text/html
+>19	default		x
+>>15	string		1.0		XML 1.0 document text
+!:mime	text/xml
+!:ext	xml
+>>15	string		1.1		XML 1.1 document text
+!:mime	text/xml
+!:ext	xml
+0	search/1024/t	\<svg\ 		SVG Scalable Vector Graphics image text
+!:mime	image/svg+xml
+!:ext	svg
+!:strength	+400
+
+0	regex/4096/ct	\<(!doctype[\ \t\r\n]+html|html|head|title|script|style|table)[\ \t\r\n>]	HTML document text
+!:mime	text/html
+!:ext	html/htm
+!:strength	+200
+0	regex/4096/ct	\<a[\ \t\r\n]+href=	HTML document text
+!:mime	text/html
+!:ext	html/htm
+!:strength	+200
+0	search/4096/cWt	\<!doctype	exported SGML document text
+!:mime	text/sgml
+!:strength	-10
+0	search/4096/t	\<!--		exported SGML document text
+!:mime	text/sgml
+!:strength	-10
+
+0	search/4096/t	\\documentclass	LaTeX 2e document text
+!:mime	text/x-tex
+!:ext	tex
+0	search/4096/t	\\relax		LaTeX auxiliary file text
+!:mime	text/x-tex
+!:ext	aux
+0	search/4096/t	\\contentsline	LaTeX  table of contents text
+!:mime	text/x-tex
+!:ext	toc
+0	search/4096/t	\\input		TeX document text
+!:mime	text/x-tex
+!:ext	tex
+0	search/4096/t	\\begin\{	LaTeX document text
+!:mime	text/x-tex
+!:ext	tex
+0	search/4096/t	\\section\{	LaTeX document text
+!:mime	text/x-tex
+!:ext	tex
+0	search/4096/t	\\chapter\{	LaTeX document text
+!:mime	text/x-tex
+!:ext	tex
+0	regex/t		^\\(documentstyle|begin\{document\})	LaTeX document text
+!:mime	text/x-tex
+!:ext	tex
+0	search/4096/t	%\ -*-latex-*-	LaTeX document text
+!:mime	text/x-tex
+!:ext	tex
+
+0	string/t	.TH\ 		troff or preprocessor input text
+!:mime	text/troff
+!:ext	man
+0	string/t	.\\"		troff or preprocessor input text
+!:mime	text/troff
+!:ext	man
+0	string/t	'\\"		troff or preprocessor input text
+!:mime	text/troff
+!:ext	man
+0	string/t	.SH\ 		troff or preprocessor input text
+!:mime	text/troff
+0	string/t	.so\ 		troff or preprocessor input text
+!:mime	text/troff
+0	string/t	.de\ 		troff or preprocessor input text
+!:mime	text/troff
+0	string/t	.Dd		troff or preprocessor input text
+!:mime	text/troff
+
+0	string/t	diff\ 		diff output text
+!:mime	text/x-diff
+!:ext	diff/patch
+0	string/t	Index:\ 	diff output text
+!:mime	text/x-diff
+0	string/t	---\
+>0	search/1024	\n+++\ 		unified diff output text
+!:mime	text/x-diff
+!:ext	diff/patch
+0	string/t	***\
+>0	search/1024	\n---\ 		context diff output text
+!:mime	text/x-diff
+
+0	string/t	From:\ 		news or mail text
+!:mime	message/rfc822
+0	string/tc	return-path:	SMTP mail text
+!:mime	message/rfc822
+0	string/tc	delivered-to:	SMTP mail text
+!:mime	message/rfc822
+0	string/tc	received:	RFC 822 mail text
+!:mime	message/rfc822
+0	string/t	MIME-Version:	MIME entity text
+!:mime	message/rfc822
+0	string/t	Path:\ 		news text
+!:mime	message/news
+0	string/t	Xref:\ 		news text
+!:mime	message/news
+
+0	search/80/t	.la\ -\ a\ libtool\ library\ file	libtool library file text
+!:mime	text/x-libtool
+!:ext	la
+
+0	regex/t		^msgid[\ \t]+"	GNU gettext message catalogue text
+!:mime	text/x-po
+!:ext	po/pot
+
+0	regex/100l/t	^(CFLAGS|LDFLAGS|VERSION)[\ \t]*\??=	makefile script text
+!:mime	text/x-makefile
+0	regex/100l/t	^all:		makefile script text
+!:mime	text/x-makefile
+0	regex/100l/t	^\.PHONY:	makefile script text
+!:mime	text/x-makefile
+0	regex/100l/t	^\.PRECIOUS	makefile script text
+!:mime	text/x-makefile
+0	regex/100l/t	^SUBDIRS	automake makefile script text
+!:mime	text/x-makefile
+!:strength	+5
+
+0	regex/t		^dnl\ 		M4 macro processor script text
+!:mime	text/x-m4
+!:strength	+40
+0	regex/t		^(AC_INIT|AC_DEFUN|AU_DEFUN|AC_DEFUN_ONCE|AM_CONDITIONAL|m4_define|m4_include)\(	M4 macro processor script text
+!:mime	text/x-m4
+!:strength	+40
+0	regex/t		^package[\ \t]+require[\ \t]+(Tcl|Tk)	Tcl script text
+!:mime	text/x-tcl
+
+#------------------------------------------------------------------------------
+# Source code (text), by content
+
+0	string/ct	\<?php		PHP script text
+!:mime	text/x-php
+!:strength	+400
+
+0	regex/t		^#include
+!:strength	+20
+>0	regex		^[\ \t]*(namespace|template[\ \t]*<|public:)	C++ source text
+!:mime	text/x-c++
+>0	default		x		C source text
+!:mime	text/x-c
+0	regex/t		^#[\ \t]*(if|ifn)def
+>&0	regex		^#[\ \t]*endif	C source text
+!:mime	text/x-c
+0	regex/t		^#[\ \t]*pragma	C source text
+!:mime	text/x-c
+0	regex/t		^[\ \t]*char(\ \*|\*)(.+)(=.*)?;[\ \t]*$	C source text
+!:mime	text/x-c
+0	regex/t		^[\ \t]*((int|void)[\ \t]+)?main[\ \t]*\(	C source text
+!:mime	text/x-c
+0	regex/t		^[\ \t]*(namespace[\ \t]+[_A-Za-z][_A-Za-z0-9]*[\ \t]*\{|template[\ \t]*<)	C++ source text
+!:mime	text/x-c++
+0	regex/t		^import[\ \t]+java\.	Java source text
+!:mime	text/x-java
+!:strength	+10
+0	regex/t		^package[\ \t]+[a-z][a-z0-9_]*(\.[a-z0-9_]+)+[\ \t]*;	Java source text
+!:mime	text/x-java
+
+0	regex/t		^package[\ \t]+[0-9A-Za-z_:]+[\ \t]*;	Perl5 module source text
+!:strength	+5
+0	regex/t		^=(pod|head1|head2)\b	Perl POD document text
+!:mime	text/x-perl
+
+0	string/t	"""		Python script text executable
+!:mime	text/x-script.python
+!:ext	py
+0	search/4096/t	try:
+>&0	regex		^[\ \t]*(except.*|finally):	Python script text executable
+!:mime	text/x-script.python
+!:ext	py
+0	regex/t		^from[\ \t]+[A-Za-z0-9_.]+[\ \t]+import[\ \t]	Python script text executable
+!:mime	text/x-script.python
+0	regex/t		def[\ \t]+__init__[\ \t]*\([\ \t]*self	Python script text executable
+!:mime	text/x-script.python
+0	regex/t		^if[\ \t]+__name__[\ \t]*==[\ \t]*['"]__main__['"][\ \t]*:	Python script text executable
+!:mime	text/x-script.python
+0	regex/t		^import[\ \t]+[_a-zA-Z]+[\ \t]+as[\ \t]+[a-zA-Z_]+[\ \t]*$	Python script text executable
+!:mime	text/x-script.python
+0	regex/t		^class[\ \t]+[_a-zA-Z][_a-zA-Z0-9]*(\(.*\))?[\ \t]*:([\ \t]+pass)?[\ \t]*$	Python script text executable
+!:mime	text/x-script.python
+0	regex/t		^[\ \t]{0,50}def[\ \t]{1,50}[_a-zA-Z][_a-zA-Z0-9]{0,100}\([a-zA-Z0-9*_,\ ]{0,255}\):[\ \t]*$	Python script text executable
+!:mime	text/x-script.python
+
+0	regex/t		^[\ \t]*require[\ \t]+['"][A-Za-z_/.-]+['"]
+!:strength	+400
+>0	regex		(def\ [a-z]|\ do$)
+>>&0	regex		^[\ \t]*end([\ \t]+[;#].*)?$	Ruby script text
+!:mime	text/x-ruby
+0	regex/t		^[\ \t]*(class|module)[\ \t]+[A-Z]
+!:strength	+400
+>0	regex		((modul|includ)e\ [A-Z]|def\ [a-z])
+>>&0	regex		^[\ \t]*end([\ \t]+[;#if].*)?$	Ruby script text
+!:mime	text/x-ruby
+0	regex/t		^[\ \t]*def\ [a-z]
+!:strength	+400
+>&0	regex		^[\ \t]*end([\ \t]+[;#].*)?$	Ruby script text
+!:mime	text/x-ruby
+0	regex/t		^[\ \t]*require[\ \t]+'[A-Za-z_/]+'	Ruby script text
+!:strength	+400
+!:mime	text/x-ruby
+
+0	search/4096/t	"use\ strict"	JavaScript source text
+!:mime	application/javascript
+!:ext	js
+0	search/4096/t	'use\ strict'	JavaScript source text
+!:mime	application/javascript
+!:ext	js
+0	search/4096/t	module.exports	JavaScript source text
+!:mime	application/javascript
+!:ext	js
+0	regex/t		^(const|let|var)[\ \t]+[A-Za-z_$][A-Za-z0-9_$]*[\ \t]*=[\ \t]*require\(['"]	JavaScript source text
+!:mime	application/javascript
+!:ext	js
+0	regex/t		^(import[\ \t].*[\ \t]from[\ \t]+['"]|export[\ \t]+(default|const|function|class|let|var|\{))	JavaScript source text
+!:mime	application/javascript
+!:ext	js
+
+0	regex/t		^[\ \t]*\.(globl|text|section|file|type|asciz|byte|align)[\ \t]	assembler source text
+!:mime	text/x-asm
+!:ext	s/S
