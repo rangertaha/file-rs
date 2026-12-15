@@ -2,5 +2,66 @@
 name = "file-rs"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "Determine file types from their content, like file(1), without libmagic."
+authors = ["Rangertaha"]
+readme = "README.md"
+repository = "https://github.com/rangertaha/file-rs"
+homepage = "https://rangertaha.github.io/file-rs/"
+keywords = ["file", "magic", "mime", "filetype", "detection"]
+categories = ["command-line-utilities", "filesystem", "parser-implementations"]
+exclude = ["docs/", "scripts/", ".github/"]
+
+[lib]
+name = "file_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "file-rs"
+path = "src/main.rs"
 
 [dependencies]
+bzip2 = "0.6"
+clap = { version = "4", features = ["derive"] }
+clap_complete = "4"
+clap_mangen = "0.3"
+flate2 = "1"
+libc = "0.2"
+lzma-rs = "0.3"
+regex = "1"
+ruzstd = "0.8"
+
+[dev-dependencies]
+assert_cmd = "2"
+proptest = { version = "1", default-features = false, features = ["std"] }
+tempfile = "3"
+
+[package.metadata.deb]
+maintainer = "Rangertaha"
+copyright = "2026 Rangertaha"
+license-file = ["LICENSE", "0"]
+section = "utils"
+priority = "optional"
+depends = ""
+extended-description = "Determines file types from their content, the way file(1) does, with a built-in rule set in magic(5) syntax and parsers for ELF, PE, Mach-O, ZIP and tar. Takes file's command line, including -i, -z, -f, -k and --extension."
+assets = [
+    ["target/release/file-rs", "usr/bin/", "755"],
+    ["README.md", "usr/share/doc/file-rs/README.md", "644"],
+    ["LICENSE", "usr/share/doc/file-rs/LICENSE", "644"],
+    ["target/dist/file-rs.1", "usr/share/man/man1/file-rs.1", "644"],
+    ["target/dist/file-rs.bash", "usr/share/bash-completion/completions/file-rs", "644"],
+    ["target/dist/_file-rs", "usr/share/zsh/vendor-completions/_file-rs", "644"],
+    ["target/dist/file-rs.fish", "usr/share/fish/vendor_completions.d/file-rs.fish", "644"],
+]
+
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/file-rs", dest = "/usr/bin/file-rs", mode = "755" },
+    { source = "README.md", dest = "/usr/share/doc/file-rs/README.md", mode = "644" },
+    { source = "LICENSE", dest = "/usr/share/doc/file-rs/LICENSE", mode = "644" },
+    { source = "target/dist/file-rs.1", dest = "/usr/share/man/man1/file-rs.1", mode = "644" },
+    { source = "target/dist/file-rs.bash", dest = "/usr/share/bash-completion/completions/file-rs", mode = "644" },
+    { source = "target/dist/_file-rs", dest = "/usr/share/zsh/site-functions/_file-rs", mode = "644" },
+    { source = "target/dist/file-rs.fish", dest = "/usr/share/fish/vendor_completions.d/file-rs.fish", mode = "644" },
+]
