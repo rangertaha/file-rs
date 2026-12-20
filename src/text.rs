@@ -313,7 +313,9 @@ fn utf16(buf: &[u8], truncated: bool) -> Option<(Encoding, Vec<u32>)> {
         _ => return None,
     };
     let units: Vec<u16> = buf[2..]
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .map(|c| {
             if big {
                 u16::from_be_bytes([c[0], c[1]])
@@ -353,7 +355,7 @@ fn utf32(buf: &[u8]) -> Option<(Encoding, Vec<u32>)> {
         _ => return None,
     };
     let mut out = Vec::new();
-    for c in buf[4..].chunks_exact(4) {
+    for c in buf[4..].as_chunks::<4>().0 {
         let u = if big {
             u32::from_be_bytes([c[0], c[1], c[2], c[3]])
         } else {
