@@ -256,7 +256,7 @@ impl Magic {
         self.warnings.extend(parsed.warnings);
         self.names.extend(parsed.names);
         self.rules.extend(parsed.rules);
-        self.rules.sort_by(|a, b| b.strength.cmp(&a.strength));
+        self.rules.sort_by_key(|a| std::cmp::Reverse(a.strength));
     }
 
     /// Rules of one phase, strongest first.
