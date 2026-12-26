@@ -1,14 +1,12 @@
 # file-rs
 
 [![Build](https://github.com/rangertaha/file-rs/actions/workflows/release.yml/badge.svg)](https://github.com/rangertaha/file-rs/actions/workflows/release.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://rangertaha.github.io/file-rs/coverage.json)](https://rangertaha.github.io/file-rs/)
-[![Release](https://img.shields.io/github/v/release/rangertaha/file-rs)](https://github.com/rangertaha/file-rs/releases/latest)
 [![crates.io](https://img.shields.io/crates/v/file-rs-cli.svg)](https://crates.io/crates/file-rs-cli)
-[![Docs](https://img.shields.io/badge/docs-site-blue.svg)](https://rangertaha.github.io/file-rs/)
+[![Docs](https://img.shields.io/badge/docs-guide-blue.svg)](docs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![Dependencies](https://deps.rs/repo/github/rangertaha/file-rs/status.svg)](https://deps.rs/repo/github/rangertaha/file-rs)
-[![Downloads](https://img.shields.io/github/downloads/rangertaha/file-rs/total)](https://github.com/rangertaha/file-rs/releases)
+[![Downloads](https://img.shields.io/crates/d/file-rs-cli.svg)](https://crates.io/crates/file-rs-cli)
 [![Stars](https://img.shields.io/github/stars/rangertaha/file-rs)](https://github.com/rangertaha/file-rs/stargazers)
 
 A Rust rewrite of file. Determines file types from their content, without
@@ -41,6 +39,14 @@ written for file work with it (see [Compared with file](#compared-with-file)).
 
 ## Installation
 
+From crates.io:
+
+```bash
+cargo install file-rs-cli    # installs the command `file-rs`
+```
+
+There is no GitHub release yet. Until there is one, build the packages below with `make deb rpm` (needs cargo-deb and cargo-generate-rpm).
+
 Download the `.deb`, `.rpm` or tarball for x86_64 or aarch64 from the
 [Releases](https://github.com/rangertaha/file-rs/releases) page. All of them
 hold a static binary, so they install on any distribution release.
@@ -49,12 +55,6 @@ hold a static binary, so they install on any distribution release.
 sudo dpkg -i file-rs_0.1.0-1_amd64.deb      # or _arm64.deb
 # or
 sudo rpm -i file-rs-0.1.0-1.x86_64.rpm      # or .aarch64.rpm
-```
-
-From crates.io:
-
-```bash
-cargo install file-rs-cli    # installs the command `file-rs`
 ```
 
 From source:
@@ -196,7 +196,7 @@ Differences:
 ## Documentation
 
 `file-rs --help`, `man file-rs` (installed by the packages) and
-[magic(5)](https://man7.org/linux/man-pages/man5/magic.5.html) for the rule
+[magic(5)](https://manpages.debian.org/unstable/libmagic1t64/magic.5.en.html) for the rule
 syntax. The docs site at https://rangertaha.github.io/file-rs/ goes live
 once the repository is public and Pages publishes. See also
 [CONTRIBUTING.md](CONTRIBUTING.md) and the [CHANGELOG](CHANGELOG.md).
