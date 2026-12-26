@@ -3,7 +3,7 @@
 [![Build](https://github.com/rangertaha/file-rs/actions/workflows/release.yml/badge.svg)](https://github.com/rangertaha/file-rs/actions/workflows/release.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://rangertaha.github.io/file-rs/coverage.json)](https://rangertaha.github.io/file-rs/)
 [![Release](https://img.shields.io/github/v/release/rangertaha/file-rs)](https://github.com/rangertaha/file-rs/releases/latest)
-[![crates.io](https://img.shields.io/crates/v/file-rs.svg)](https://crates.io/crates/file-rs)
+[![crates.io](https://img.shields.io/crates/v/file-rs-cli.svg)](https://crates.io/crates/file-rs-cli)
 [![Docs](https://img.shields.io/badge/docs-site-blue.svg)](https://rangertaha.github.io/file-rs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
@@ -54,7 +54,7 @@ sudo rpm -i file-rs-0.1.0-1.x86_64.rpm      # or .aarch64.rpm
 From crates.io:
 
 ```bash
-cargo install file-rs
+cargo install file-rs-cli    # installs the command `file-rs`
 ```
 
 From source:

@@ -1,5 +1,6 @@
 [package]
-name = "file-rs"
+# `file-rs` is taken on crates.io; the command keeps that name.
+name = "file-rs-cli"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
@@ -38,6 +39,7 @@ proptest = { version = "1", default-features = false, features = ["std"] }
 tempfile = "3"
 
 [package.metadata.deb]
+name = "file-rs"
 maintainer = "Rangertaha"
 copyright = "2026 Rangertaha"
 license-file = ["LICENSE", "0"]
@@ -56,6 +58,7 @@ assets = [
 ]
 
 [package.metadata.generate-rpm]
+name = "file-rs"
 assets = [
     { source = "target/release/file-rs", dest = "/usr/bin/file-rs", mode = "755" },
     { source = "README.md", dest = "/usr/share/doc/file-rs/README.md", mode = "644" },
