@@ -3,7 +3,7 @@
 [![Build](https://github.com/rangertaha/file-rs/actions/workflows/release.yml/badge.svg)](https://github.com/rangertaha/file-rs/actions/workflows/release.yml)
 [![Release](https://img.shields.io/github/v/release/rangertaha/file-rs)](https://github.com/rangertaha/file-rs/releases/latest)
 [![crates.io](https://img.shields.io/crates/v/file-rs-cli.svg)](https://crates.io/crates/file-rs-cli)
-[![Docs](https://img.shields.io/badge/docs-guide-blue.svg)](docs/)
+[![Docs](https://img.shields.io/badge/docs-guide-blue.svg)](https://rangertaha.github.io/file-rs/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](https://www.rust-lang.org)
 [![Dependencies](https://deps.rs/repo/github/rangertaha/file-rs/status.svg)](https://deps.rs/repo/github/rangertaha/file-rs)
@@ -196,8 +196,8 @@ Differences:
 
 `file-rs --help`, `man file-rs` (installed by the packages) and
 [magic(5)](https://manpages.debian.org/unstable/libmagic1t64/magic.5.en.html) for the rule
-syntax. The docs site at https://rangertaha.github.io/file-rs/ goes live
-once the repository is public and Pages publishes. See also
+syntax. The docs site is at
+https://rangertaha.github.io/file-rs/. See also
 [CONTRIBUTING.md](CONTRIBUTING.md) and the [CHANGELOG](CHANGELOG.md).
 
 ## TODO
